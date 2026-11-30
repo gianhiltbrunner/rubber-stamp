@@ -11,7 +11,9 @@ struct RubberStampApp: App {
             ContentView().environmentObject(model)
         } label: {
             HStack(spacing: 2) {
-                Image(systemName: model.mode == .auto ? "checkmark.seal.fill" : "checkmark.seal")
+                Image(nsImage: Celebration.menuBarImage(
+                    model.iconFrame ?? (model.mode == .auto ? "checkmark.seal.fill" : "checkmark.seal"),
+                    tinted: model.iconFrame != nil))
                 if model.pendingCount > 0 { Text("\(model.pendingCount)") }
             }
         }
@@ -190,6 +192,22 @@ struct SettingsView: View {
                 .font(.caption)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
+
+            Text("When a PR is approved").font(.callout.bold())
+            HStack {
+                Toggle("Play sound", isOn: $model.soundEnabled)
+                Picker("Sound", selection: $model.soundName) {
+                    ForEach(model.availableSounds, id: \.self) { Text($0).tag($0) }
+                }
+                .labelsHidden()
+                .frame(width: 130)
+                .disabled(!model.soundEnabled)
+            }
+            HStack {
+                Toggle("Animate the menu bar icon", isOn: $model.animateIcon)
+                Spacer()
+                Button("Try it") { model.celebrate() }
+            }
 
             Toggle("Launch at login", isOn: Binding(
                 get: { model.launchAtLogin },

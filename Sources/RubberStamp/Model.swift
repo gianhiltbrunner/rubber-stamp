@@ -1,3 +1,4 @@
+import AppKit
 import Foundation
 import RubberStampKit
 import ServiceManagement
@@ -47,6 +48,42 @@ final class Model: ObservableObject {
     @Published private(set) var lastError: String?
     @Published private(set) var lastRefresh: Date?
     @Published private(set) var isRefreshing = false
+
+    // MARK: Approval sound and icon animation
+
+    @Published var soundEnabled: Bool {
+        didSet { defaults.set(soundEnabled, forKey: "soundEnabled") }
+    }
+    @Published var soundName: String {
+        didSet { defaults.set(soundName, forKey: "soundName") }
+    }
+    @Published var animateIcon: Bool {
+        didSet { defaults.set(animateIcon, forKey: "animateIcon") }
+    }
+    /// While the stamp animation runs, the symbol to show instead of the normal icon.
+    @Published private(set) var iconFrame: String?
+    let availableSounds = Celebration.availableSounds()
+    private var celebrating = false
+
+    /// Plays the sound and the icon animation once; calls during a running animation
+    /// (several auto-approvals in one check) are folded into it.
+    func celebrate() {
+        guard !celebrating else { return }
+        if soundEnabled, let sound = NSSound(named: NSSound.Name(soundName)) {
+            sound.stop()
+            sound.play()
+        }
+        guard animateIcon else { return }
+        celebrating = true
+        Task { @MainActor in
+            for frame in Celebration.frames {
+                iconFrame = frame
+                try? await Task.sleep(for: Celebration.frameDuration)
+            }
+            iconFrame = nil
+            celebrating = false
+        }
+    }
     @Published private(set) var account: String?
 
     func loadAccount() async {
@@ -59,6 +96,10 @@ final class Model: ObservableObject {
 
     init() {
         Self.migrateLegacySettings()
+        soundEnabled = defaults.object(forKey: "soundEnabled") as? Bool ?? true
+        animateIcon = defaults.object(forKey: "animateIcon") as? Bool ?? true
+        soundName = Celebration.resolveSound(defaults.string(forKey: "soundName"),
+                                             available: Celebration.availableSounds()) ?? Celebration.defaultSound
         mode = Mode(rawValue: defaults.string(forKey: "mode") ?? "") ?? .manual
         let interval = defaults.integer(forKey: "intervalMinutes")
         intervalMinutes = interval > 0 ? interval : 2
@@ -130,6 +171,7 @@ final class Model: ObservableObject {
             try await GitHub.approve(pr)
             prs.removeAll { $0.id == pr.id }
             log.insert(ApprovalLogEntry(pr: pr, automatic: automatic, date: Date()), at: 0)
+            celebrate()
             if log.count > 20 { log.removeLast(log.count - 20) }
         } catch {
             if automatic { autoFailed.insert(pr.id) }

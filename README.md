@@ -44,6 +44,8 @@ Update with `brew upgrade rubber-stamp`.
   - Repos: `owner/repo` or `owner/*` allows, `!owner/repo` excludes.
   - Authors: GitHub logins, for example `alice, my-app[bot]`; `!login` excludes.
   - An empty field allows everything. A PR must pass both fields.
+- **On approval** the app plays a system sound (default "Pop") and the menu bar icon does a
+  two-second green stamp animation. Both can be switched off in Settings.
 - **If an approval fails** (for example on your own PR), the error is shown and that PR is
   not retried automatically.
 - **Settings** are stored in the app's macOS preferences
