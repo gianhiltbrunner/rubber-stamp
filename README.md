@@ -62,6 +62,12 @@ Update with `brew upgrade rubber-stamp`.
 `test.sh` exists because with the Command Line Tools alone (no Xcode), SwiftPM does not
 find the Swift Testing macro plugin; the script passes its folder to the compiler.
 
+The icon is drawn by `scripts/make-icon.swift`:
+
+```sh
+swift scripts/make-icon.swift checkmark.seal.fill 3DD17A 18A04E Resources/AppIcon.icns 1FA855
+```
+
 ## License
 
 MIT
