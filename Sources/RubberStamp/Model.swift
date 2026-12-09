@@ -60,8 +60,10 @@ final class Model: ObservableObject {
     @Published var animateIcon: Bool {
         didSet { defaults.set(animateIcon, forKey: "animateIcon") }
     }
-    /// While the stamp animation runs, the symbol to show instead of the normal icon.
-    @Published private(set) var iconFrame: String?
+    /// While the stamp animation runs, the frame to show instead of the normal icon.
+    @Published private(set) var iconFrame: Celebration.Frame?
+    /// The menu bar symbol when no animation runs.
+    var normalSymbol: String { mode == .auto ? "checkmark.seal.fill" : "checkmark.seal" }
     let availableSounds = Celebration.availableSounds()
     private var celebrating = false
 
@@ -76,9 +78,9 @@ final class Model: ObservableObject {
         guard animateIcon else { return }
         celebrating = true
         Task { @MainActor in
-            for frame in Celebration.frames {
+            for frame in Celebration.frames(endingOn: normalSymbol) {
                 iconFrame = frame
-                try? await Task.sleep(for: Celebration.frameDuration)
+                try? await Task.sleep(for: frame.duration)
             }
             iconFrame = nil
             celebrating = false

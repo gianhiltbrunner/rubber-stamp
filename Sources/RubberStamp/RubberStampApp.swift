@@ -12,8 +12,9 @@ struct RubberStampApp: App {
         } label: {
             HStack(spacing: 2) {
                 Image(nsImage: Celebration.menuBarImage(
-                    model.iconFrame ?? (model.mode == .auto ? "checkmark.seal.fill" : "checkmark.seal"),
-                    tinted: model.iconFrame != nil))
+                    model.iconFrame?.symbol ?? model.normalSymbol,
+                    tinted: model.iconFrame?.tinted ?? false,
+                    opacity: model.iconFrame?.opacity ?? 1))
                 if model.pendingCount > 0 { Text("\(model.pendingCount)") }
             }
         }
