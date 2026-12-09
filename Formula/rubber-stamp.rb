@@ -1,8 +1,8 @@
 class RubberStamp < Formula
   desc "Menu bar app that lists or auto-approves GitHub PRs you are asked to review"
   homepage "https://github.com/gianhiltbrunner/rubber-stamp"
-  url "https://github.com/gianhiltbrunner/rubber-stamp/archive/refs/tags/v1.2.0.tar.gz"
-  sha256 "f0fa4941debed4a7287ccd5fcb1b1ea2c845668bf3eea6b36c9e0f2b97cebde8"
+  url "https://github.com/gianhiltbrunner/rubber-stamp/archive/refs/tags/v1.2.1.tar.gz"
+  sha256 "d963249af65bdda9c390164f104021d80c8c5c9db6b4bc6cd7bd69fa10c2ff87"
   license "MIT"
   head "https://github.com/gianhiltbrunner/rubber-stamp.git", branch: "main"
 
